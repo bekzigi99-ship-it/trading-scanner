@@ -79,10 +79,11 @@ select { width: 100%; background: #090b10; color: #fff; border: 1px solid #24293
 </div>
 <button class="btn" id="generateBtn" onclick="runBot()">ПОЛУЧИТЬ СИГНАЛ</button>
 </div>
+
 <div class="modal-overlay" id="modalOverlay">
 <div class="signal-modal down-theme" id="signalModal">
 <div class="modal-header"><b>СИГНАЛ СОЗДАН</b><button class="close-btn" onclick="closeModal()">×</button></div>
-<div id="modalPair" style="font-size:12px;color:#94a3b8;">BTC/USD</div>
+<div id="modalPair" style="font-size:12px;color:#94a3b8;">BTC/USD • LIVE</div>
 <div class="signal-direction down-color" id="modalDirection">↓ ВНИЗ</div>
 <div class="exp-box">Экспирация <b id="modalExp" style="color:#fff;">1 мин</b></div>
 <div id="candleHint" style="font-size:11px;color:#fbbf24;">Жаңа шам ашылуына дейін:</div>
@@ -164,15 +165,19 @@ async function runBot() {
     var cmap = {'BTC/USD':'BTCUSDT','ETH/USD':'ETHUSDT','SOL/USD':'SOLUSDT','XRP/USD':'XRPUSDT','LTC/USD':'LTCUSDT','DOGE/USD':'DOGEUSDT'};
     try {
         if (cmap[pair]) {
-            var r = await fetch('https://binance.com' + cmap[pair] + '&interval=' + tf + '&limit=60');
+            var binanceUrl = 'https://binance.com' + cmap[pair] + '&interval=' + tf + '&limit=60';
+            var r = await fetch(binanceUrl);
             var d = await r.json();
-            upVotes = check10(d.map(x => ({open:+x[1], high:+x[2], low:+x[3], close:+x[4]})));
-            src = 'LIVE';
+            if (Array.isArray(d) && d.length > 30) {
+                upVotes = check10(d.map(x => ({open:+x[1], high:+x[2], low:+x[3], close:+x[4]})));
+                src = 'LIVE';
+            }
         } else if (localStorage.getItem('td_api_key')) {
             var tmap = {'1m':'1min','5m':'5min','15m':'15min','30m':'30min','1h':'1h'};
-            var r2 = await fetch('https://twelvedata.com' + pair + '&interval=' + tmap[tf] + '&outputsize=60&apikey=' + localStorage.getItem('td_api_key'));
+            var tdUrl = 'https://twelvedata.com' + pair + '&interval=' + tmap[tf] + '&outputsize=60&apikey=' + localStorage.getItem('td_api_key');
+            var r2 = await fetch(tdUrl);
             var d2 = await r2.json();
-            if (d2.values) {
+            if (d2.values && d2.values.length > 30) {
                 upVotes = check10(d2.values.reverse().map(x => ({open:+x.open, high:+x.high, low:+x.low, close:+x.close})));
                 src = 'LIVE';
             }
