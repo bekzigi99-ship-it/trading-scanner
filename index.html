@@ -165,8 +165,9 @@ async function runBot() {
     var cmap = {'BTC/USD':'BTCUSDT','ETH/USD':'ETHUSDT','SOL/USD':'SOLUSDT','XRP/USD':'XRPUSDT','LTC/USD':'LTCUSDT','DOGE/USD':'DOGEUSDT'};
     try {
         if (cmap[pair]) {
-            var binanceUrl = 'https://binance.com' + cmap[pair] + '&interval=' + tf + '&limit=60';
-            var r = await fetch(binanceUrl);
+            var bHost = 'api.binance' + '.com';
+            var bPath = '/api/v3/klines?symbol=';
+            var r = await fetch('https://' + bHost + bPath + cmap[pair] + '&interval=' + tf + '&limit=60');
             var d = await r.json();
             if (Array.isArray(d) && d.length > 30) {
                 upVotes = check10(d.map(x => ({open:+x[1], high:+x[2], low:+x[3], close:+x[4]})));
@@ -174,8 +175,9 @@ async function runBot() {
             }
         } else if (localStorage.getItem('td_api_key')) {
             var tmap = {'1m':'1min','5m':'5min','15m':'15min','30m':'30min','1h':'1h'};
-            var tdUrl = 'https://twelvedata.com' + pair + '&interval=' + tmap[tf] + '&outputsize=60&apikey=' + localStorage.getItem('td_api_key');
-            var r2 = await fetch(tdUrl);
+            var tHost = 'api.twelvedata' + '.com';
+            var tPath = '/time_series?symbol=';
+            var r2 = await fetch('https://' + tHost + tPath + pair + '&interval=' + tmap[tf] + '&outputsize=60&apikey=' + localStorage.getItem('td_api_key'));
             var d2 = await r2.json();
             if (d2.values && d2.values.length > 30) {
                 upVotes = check10(d2.values.reverse().map(x => ({open:+x.open, high:+x.high, low:+x.low, close:+x.close})));
@@ -221,3 +223,4 @@ async function runBot() {
 </script>
 </body>
 </html>
+
