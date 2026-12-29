@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WAVE TRADE BOT</title>
+    <script src="https://telegram.org"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+        body { background-color: #07080c; color: #ffffff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 16px; }
+        .container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; }
+        .header h1 { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
+        .api-btn { background: #141722; border: 1px solid #262b3d; color: #8a94a6; font-size: 11px; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+        .api-panel { display: none; background: #12151e; border: 1px solid #262b3d; border-radius: 12px; padding: 12px; font-size: 12px; }
+        .api-panel input { width: 100%; background: #07080c; border: 1px solid #262b3d; color: #fff; padding: 9px; border-radius: 8px; margin: 6px 0; font-size: 13px; }
+        .api-panel button { background: #2563eb; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .card { background-color: #11131a; border: 1px solid #1f2330; border-radius: 16px; padding: 16px; }
+        .label { font-size: 11px; color: #7a8296; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.6px; }
+        select { width: 100%; background-color: #090b10; color: #ffffff; border: 1px solid #242938; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 600; outline: none; margin-bottom: 12px; }
+        .controls-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #8a94a6; padding-top: 4px; }
+        .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; color: #ffffff; background: linear-gradient(90deg, #e11d48, #2563eb); cursor: pointer; text-transform: uppercase; letter-spacing: 1px; }
+        .btn:disabled { opacity: 0.5; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(5,6,9,0.88); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
+        .signal-modal { width: 100%; max-width: 340px; background: #12141d; border-radius: 18px; padding: 20px; text-align: center; }
+        .signal-modal.down-theme { border: 2px solid #ff2a55; box-shadow: 0 0 30px rgba(255,42,85,0.4); }
+        .signal-modal.up-theme { border: 2px solid #00e676; box-shadow: 0 0 30px rgba(0,230,118,0.4); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .modal-title { font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #e2e8f0; }
+        .close-btn { background: none; border: none; color: #8a94a6; font-size: 24px; cursor: pointer; }
+        .pair-tag { font-size: 12px; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
+        .signal-direction { font-size: 30px; font-weight: 900; margin-bottom: 14px; }
+        .down-color { color: #ff2a55; }
+        .up-color { color: #00e676; }
+        .exp-box { border-top: 1px solid #232736; border-bottom: 1px solid #232736; padding: 10px 0; margin-bottom: 14px; font-size: 13px; color: #94a3b8; }
+        .exp-box span { color: #ffffff; font-weight: 800; }
+        .candle-hint { font-size: 11px; color: #fbbf24; margin-bottom: 4px; font-weight: 600; }
+        .timer-value { font-size: 28px; font-weight: 900; margin-bottom: 10px; }
+        .progress-track { width: 100%; height: 5px; background: #232736; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
+        .progress-fill { height: 100%; width: 100%; }
+        .fill-down { background: #ff2a55; }
+        .fill-up { background: #00e676; }
+        .consensus-badge { font-size: 11px; color: #94a3b8; background: #1a1d29; padding: 6px 10px; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>WAVE TRADE BOT</h1>
+        <button class="api-btn" id="apiToggleBtn">⚙️ API Кілт</button>
+    </div>
+
+    <div class="api-panel" id="apiPanel">
+        <div style="color:#94a3b8; margin-bottom:4px;">Twelve Data API Key:</div>
+        <input type="text" id="apiKeyInput" placeholder="API кілтіңізді қойыңыз...">
+        <button id="saveApiBtn">Сақтау</button>
+        <span id="apiSavedMsg" style="color:#00e676; margin-left:8px; display:none;">Сақталды!</span>
+    </div>
+
+    <div class="card">
+        <div class="label">Валюталық жұп / Актив (36 жұп)</div>
+        <select id="pairSelect">
+            <optgroup label="Негізгі валюталар (7)">
+                <option value="EUR/USD">EUR/USD</option>
+                <option value="GBP/USD">GBP/USD</option>
+                <option value="USD/JPY">USD/JPY</option>
+                <option value="USD/CHF">USD/CHF</option>
+                <option value="AUD/USD">AUD/USD</option>
+                <option value="USD/CAD">USD/CAD</option>
+                <option value="NZD/USD">NZD/USD</option>
+            </optgroup>
+            <optgroup label="Кросс-жұптар (21)">
+                <option value="AUD/CHF">AUD/CHF</option>
+                <option value="EUR/GBP">EUR/GBP</option>
+                <option value="EUR/JPY">EUR/JPY</option>
+                <option value="EUR/CHF">EUR/CHF</option>
+                <option value="EUR/AUD">EUR/AUD</option>
+                <option value="EUR/CAD">EUR/CAD</option>
+                <option value="EUR/NZD">EUR/NZD</option>
+                <option value="GBP/JPY">GBP/JPY</option>
+                <option value="GBP/CHF">GBP/CHF</option>
+                <option value="GBP/AUD">GBP/AUD</option>
+                <option value="GBP/CAD">GBP/CAD</option>
+                <option value="GBP/NZD">GBP/NZD</option>
+                <option value="AUD/JPY">AUD/JPY</option>
+                <option value="AUD/CAD">AUD/CAD</option>
+                <option value="AUD/NZD">AUD/NZD</option>
+                <option value="CAD/JPY">CAD/JPY</option>
+                <option value="CAD/CHF">CAD/CHF</option>
+                <option value="CHF/JPY">CHF/JPY</option>
+                <option value="NZD/JPY">NZD/JPY</option>
+                <option value="NZD/CHF">NZD/CHF</option>
+                <option value="NZD/CAD">NZD/CAD</option>
+            </optgroup>
+            <optgroup label="Металдар (2)">
+                <option value="XAU/USD">XAU/USD (Алтын)</option>
+                <option value="XAG/USD">XAG/USD (Күміс)</option>
+            </optgroup>
+            <optgroup label="Криптовалюта (6 - Тірі Binance)">
+                <option value="BTC/USD" selected>BTC/USD (Bitcoin)</option>
+                <option value="ETH/USD">ETH/USD (Ethereum)</option>
+                <option value="SOL/USD">SOL/USD (Solana)</option>
+                <option value="XRP/USD">XRP/USD (Ripple)</option>
+                <option value="LTC/USD">LTC/USD (Litecoin)</option>
+                <option value="DOGE/USD">DOGE/USD (Dogecoin)</option>
+            </optgroup>
+        </select>
+
+        <div class="label">Талдау таймфреймі (Жаңа шам уақыты)</div>
+        <select id="tfSelect">
+            <option value="1m" selected>1 минут (M1)</option>
+            <option value="5m">5 минут (M5)</option>
+            <option value="15m">15 минут (M15)</option>
+            <option value="30m">30 минут (M30)</option>
+            <option value="1h">1 сағат (H1)</option>
+        </select>
+
+        <div class="label">Экспирация уақыты</div>
+        <select id="timeSelect">
+            <option value="5 сек">5 сек</option>
+            <option value="15 сек">15 сек</option>
+            <option value="30 сек">30 сек</option>
+            <option value="1 мин" selected>1 мин</option>
+            <option value="2 мин">2 мин</option>
+            <option value="3 мин">3 мин</option>
+            <option value="5 мин">5 мин</option>
+            <option value="10 мин">10 мин</option>
+            <option value="15 мин">15 мин</option>
+            <option value="30 мин">30 мин</option>
+            <option value="1 сағат">1 сағат (60 мин)</option>
+        </select>
+
+        <div class="controls-row">
+            <span>🔊 Жаңа шам ашылғанда (0) дыбыс беру:</span>
+            <input type="checkbox" id="soundCheck" checked style="width: 18px; height: 18px;">
+        </div>
+    </div>
+
+    <button class="btn" id="generateBtn">ПОЛУЧИТЬ СИГНАЛ</button>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="signal-modal down-theme" id="signalModal">
+        <div class="modal-header">
+            <span class="modal-title">СИГНАЛ СОЗДАН</span>
+            <button class="close-btn" id="closeModalBtn">×</button>
+        </div>
+        <div class="pair-tag" id="modalPair">BTC/USD • LIVE</div>
+        <div class="signal-direction down-color" id="modalDirection">↓ ВНИЗ</div>
+        <div class="exp-box">Экспирация <span id="modalExp">1 мин</span></div>
+        <div class="candle-hint" id="candleHint">Жаңа шамның ашылуына дейін:</div>
+        <div class="timer-value down-color" id="modalTimer">10</div>
+        <div class="progress-track">
+            <div class="progress-fill fill-down" id="progressFill"></div>
+        </div>
+        <div class="consensus-badge" id="modalConsensus">10 индикатор талдауы: 8/10</div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.Telegram && window.Telegram.WebApp) {
+        window.Telegram.WebApp.expand();
+    }
+
+    const apiInput = document.getElementById('apiKeyInput');
+    apiInput.value = localStorage.getItem('td_api_key') || '';
+
