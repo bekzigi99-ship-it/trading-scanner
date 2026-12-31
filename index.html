@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>WAVE TRADE BOT</title>
+<title>WAVE TRADE BOT PRO</title>
 <script src="https://telegram.org"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
@@ -11,36 +11,39 @@ body { background: #07080c; color: #fff; display: flex; flex-direction: column; 
 .container { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 14px; }
 .header { display: flex; justify-content: space-between; align-items: center; padding: 8px 4px; }
 .header h1 { font-size: 18px; font-weight: 800; }
-.api-btn { background: #141722; border: 1px solid #262b3d; color: #8a94a6; font-size: 11px; padding: 6px 10px; border-radius: 8px; }
+.api-btn { background: #141722; border: 1px solid #262b3d; color: #8a94a6; font-size: 11px; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
 .api-panel { display: none; background: #12151e; border: 1px solid #262b3d; border-radius: 12px; padding: 12px; font-size: 12px; }
 .api-panel input { width: 100%; background: #07080c; border: 1px solid #262b3d; color: #fff; padding: 9px; border-radius: 8px; margin: 6px 0; }
-.api-panel button { background: #2563eb; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; }
+.api-panel button { background: #2563eb; color: #fff; border: none; padding: 7px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
 .card { background: #11131a; border: 1px solid #1f2330; border-radius: 16px; padding: 16px; }
 .label { font-size: 11px; color: #7a8296; margin-bottom: 6px; text-transform: uppercase; }
 select { width: 100%; background: #090b10; color: #fff; border: 1px solid #242938; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
 .controls-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #8a94a6; }
 .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(90deg, #e11d48, #2563eb); cursor: pointer; }
-.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(5,6,9,0.9); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(5,6,9,0.92); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
 .signal-modal { width: 100%; max-width: 340px; background: #12141d; border-radius: 18px; padding: 20px; text-align: center; }
 .down-theme { border: 2px solid #ff2a55; box-shadow: 0 0 30px rgba(255,42,85,0.4); }
 .up-theme { border: 2px solid #00e676; box-shadow: 0 0 30px rgba(0,230,118,0.4); }
+.wait-theme { border: 2px solid #f59e0b; box-shadow: 0 0 30px rgba(245,158,11,0.3); }
 .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
 .close-btn { background: none; border: none; color: #8a94a6; font-size: 24px; cursor: pointer; }
-.signal-direction { font-size: 30px; font-weight: 900; margin: 10px 0; }
+.signal-direction { font-size: 28px; font-weight: 900; margin: 10px 0; }
 .down-color { color: #ff2a55; }
 .up-color { color: #00e676; }
+.wait-color { color: #f59e0b; }
 .exp-box { border-top: 1px solid #232736; border-bottom: 1px solid #232736; padding: 10px 0; margin-bottom: 12px; font-size: 13px; color: #94a3b8; }
 .timer-value { font-size: 28px; font-weight: 900; margin: 8px 0; }
 .progress-track { width: 100%; height: 5px; background: #232736; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
 .progress-fill { height: 100%; width: 100%; }
 .fill-down { background: #ff2a55; }
 .fill-up { background: #00e676; }
-.consensus-badge { font-size: 11px; color: #94a3b8; background: #1a1d29; padding: 6px; border-radius: 8px; }
+.fill-wait { background: #f59e0b; }
+.consensus-badge { font-size: 11px; color: #cbd5e1; background: #1a1d29; padding: 8px; border-radius: 8px; line-height: 1.4; }
 </style>
 </head>
 <body>
 <div class="container">
-<div class="header"><h1>WAVE TRADE BOT</h1><button class="api-btn" onclick="toggleApi()">⚙️ API Кілт</button></div>
+<div class="header"><h1>WAVE TRADE BOT <span style="font-size:11px;color:#00e676;">PRO</span></h1><button class="api-btn" onclick="toggleApi()">⚙️ API Кілт</button></div>
 <div class="api-panel" id="apiPanel">
 <div>Twelve Data API Key:</div>
 <input type="text" id="apiKeyInput" placeholder="API кілтіңізді қойыңыз...">
@@ -49,7 +52,7 @@ select { width: 100%; background: #090b10; color: #fff; border: 1px solid #24293
 <div class="card">
 <div class="label">Валюталық жұп / Актив (36 жұп)</div>
 <select id="pairSelect">
-<option value="EUR/USD">EUR/USD</option><option value="GBP/USD">GBP/USD</option><option value="USD/JPY">USD/JPY</option>
+<option value="EUR/USD" selected>EUR/USD</option><option value="GBP/USD">GBP/USD</option><option value="USD/JPY">USD/JPY</option>
 <option value="USD/CHF">USD/CHF</option><option value="AUD/USD">AUD/USD</option><option value="USD/CAD">USD/CAD</option>
 <option value="NZD/USD">NZD/USD</option><option value="AUD/CHF">AUD/CHF</option><option value="EUR/GBP">EUR/GBP</option>
 <option value="EUR/JPY">EUR/JPY</option><option value="EUR/CHF">EUR/CHF</option><option value="EUR/AUD">EUR/AUD</option>
@@ -59,37 +62,35 @@ select { width: 100%; background: #090b10; color: #fff; border: 1px solid #24293
 <option value="AUD/NZD">AUD/NZD</option><option value="CAD/JPY">CAD/JPY</option><option value="CAD/CHF">CAD/CHF</option>
 <option value="CHF/JPY">CHF/JPY</option><option value="NZD/JPY">NZD/JPY</option><option value="NZD/CHF">NZD/CHF</option>
 <option value="NZD/CAD">NZD/CAD</option><option value="XAU/USD">XAU/USD (Алтын)</option><option value="XAG/USD">XAG/USD (Күміс)</option>
-<option value="BTC/USD" selected>BTC/USD (Bitcoin)</option><option value="ETH/USD">ETH/USD (Ethereum)</option>
+<option value="BTC/USD">BTC/USD (Bitcoin)</option><option value="ETH/USD">ETH/USD (Ethereum)</option>
 <option value="SOL/USD">SOL/USD (Solana)</option><option value="XRP/USD">XRP/USD (Ripple)</option>
 <option value="LTC/USD">LTC/USD (Litecoin)</option><option value="DOGE/USD">DOGE/USD (Dogecoin)</option>
 </select>
 <div class="label">Талдау таймфреймі (Жаңа шам уақыты)</div>
 <select id="tfSelect">
-<option value="1m" selected>1 минут (M1)</option><option value="5m">5 минут (M5)</option>
+<option value="1m">1 минут (M1)</option><option value="5m" selected>5 минут (M5)</option>
 <option value="15m">15 минут (M15)</option><option value="30m">30 минут (M30)</option><option value="1h">1 сағат (H1)</option>
 </select>
 <div class="label">Экспирация уақыты</div>
 <select id="timeSelect">
-<option value="5 сек">5 сек</option><option value="15 сек">15 сек</option><option value="30 сек">30 сек</option>
-<option value="1 мин" selected>1 мин</option><option value="2 мин">2 мин</option><option value="3 мин">3 мин</option>
-<option value="5 мин">5 мин</option><option value="10 мин">10 мин</option><option value="15 мин">15 мин</option>
+<option value="1 мин">1 мин</option><option value="2 мин">2 мин</option><option value="3 мин">3 мин</option>
+<option value="5 мин" selected>5 мин</option><option value="10 мин">10 мин</option><option value="15 мин">15 мин</option>
 <option value="30 мин">30 мин</option><option value="1 сағат">1 сағат</option>
 </select>
 <div class="controls-row"><span>🔊 Жаңа шамда (0) дыбыс беру:</span><input type="checkbox" id="soundCheck" checked></div>
 </div>
 <button class="btn" id="generateBtn" onclick="runBot()">ПОЛУЧИТЬ СИГНАЛ</button>
 </div>
-
 <div class="modal-overlay" id="modalOverlay">
 <div class="signal-modal down-theme" id="signalModal">
 <div class="modal-header"><b>СИГНАЛ СОЗДАН</b><button class="close-btn" onclick="closeModal()">×</button></div>
-<div id="modalPair" style="font-size:12px;color:#94a3b8;">BTC/USD • LIVE</div>
+<div id="modalPair" style="font-size:12px;color:#94a3b8;">EUR/USD • LIVE</div>
 <div class="signal-direction down-color" id="modalDirection">↓ ВНИЗ</div>
-<div class="exp-box">Экспирация <b id="modalExp" style="color:#fff;">1 мин</b></div>
+<div class="exp-box">Экспирация <b id="modalExp" style="color:#fff;">5 мин</b></div>
 <div id="candleHint" style="font-size:11px;color:#fbbf24;">Жаңа шам ашылуына дейін:</div>
 <div class="timer-value down-color" id="modalTimer">10</div>
 <div class="progress-track"><div class="progress-fill fill-down" id="progressFill"></div></div>
-<div class="consensus-badge" id="modalConsensus">10 индикатор талдауы</div>
+<div class="consensus-badge" id="modalConsensus">Кәсіби индикатор талдауы</div>
 </div>
 </div>
 <script>
@@ -103,8 +104,7 @@ function saveApi() {
     localStorage.setItem('td_api_key', document.getElementById('apiKeyInput').value.trim());
     alert('API кілт сақталды!');
 }
-var timerInt = null;
-var audioCtx = null;
+var timerInt = null, audioCtx = null;
 function beep(freq, dur) {
     if (!document.getElementById('soundCheck').checked) return;
     try {
@@ -121,106 +121,129 @@ function closeModal() {
     document.getElementById('modalOverlay').style.display = 'none';
 }
 function getNextCandle(tf) {
-    var now = new Date();
-    var map = {'1m':1, '5m':5, '15m':15, '30m':30, '1h':60};
-    var step = map[tf] || 1;
-    var t = new Date(now.getTime());
+    var now = new Date(), map = {'1m':1, '5m':5, '15m':15, '30m':30, '1h':60};
+    var step = map[tf] || 5, t = new Date(now.getTime());
     t.setSeconds(0, 0);
     if (step === 60) { t.setMinutes(0); t.setHours(t.getHours() + 1); }
     else { t.setMinutes(Math.floor(t.getMinutes() / step) * step + step); }
     return t;
 }
-function calcEMA(arr, p) {
-    var k = 2 / (p + 1), e = arr[0];
-    for (var i = 1; i < arr.length; i++) e = arr[i] * k + e * (1 - k);
-    return e;
+function calcEMAArray(arr, p) {
+    var k = 2 / (p + 1), res = [arr[0]];
+    for (var i = 1; i < arr.length; i++) res.push(arr[i] * k + res[i-1] * (1 - k));
+    return res;
 }
-function check10(c) {
-    var cl = c.map(x => x.close), hi = c.map(x => x.high), lo = c.map(x => x.low);
-    var last = c[c.length-1], prev = c[c.length-2], up = 0, g = 0, l = 0;
-    for (var i = cl.length-14; i < cl.length; i++) { var d = cl[i]-cl[i-1]; if (d>=0) g+=d; else l-=d; }
-    if ((100 - (100 / (1 + (l===0?100:g/l)))) < 50) up++;
-    if (calcEMA(cl.slice(-25), 9) > calcEMA(cl.slice(-35), 21)) up++;
-    if (last.close > calcEMA(cl, 50)) up++;
-    if ((calcEMA(cl.slice(-30), 12) - calcEMA(cl.slice(-40), 26)) > 0) up++;
-    var mean = cl.slice(-20).reduce((a,b)=>a+b,0)/20;
-    if (last.close < mean) up++;
-    var l14 = Math.min.apply(null, lo.slice(-14)), h14 = Math.max.apply(null, hi.slice(-14));
-    if ((h14===l14?50:((last.close-l14)/(h14-l14))*100) < 50) up++;
-    if (last.close - cl[cl.length-6] >= 0) up++;
-    if (last.close >= last.open) up++;
-    if (last.close > prev.close) up++;
-    var mid = (Math.max.apply(null, hi.slice(-30)) + Math.min.apply(null, lo.slice(-30))) / 2;
-    if (last.close >= mid) up++;
-    return up;
+function calcRSI(cl, p) {
+    var g = 0, l = 0;
+    for (var i = cl.length - p; i < cl.length; i++) {
+        var d = cl[i] - cl[i - 1];
+        if (d >= 0) g += d; else l -= d;
+    }
+    return l === 0 ? 100 : 100 - (100 / (1 + (g / p) / (l / p)));
+}
+function calcADX(c, p) {
+    var plusDM = [], minusDM = [], tr = [];
+    for (var i = 1; i < c.length; i++) {
+        var up = c[i].high - c[i-1].high, dn = c[i-1].low - c[i].low;
+        plusDM.push((up > dn && up > 0) ? up : 0);
+        minusDM.push((dn > up && dn > 0) ? dn : 0);
+        tr.push(Math.max(c[i].high - c[i].low, Math.abs(c[i].high - c[i-1].close), Math.abs(c[i].low - c[i-1].close)));
+    }
+    var atr = tr.slice(-p).reduce((a,b)=>a+b,0) / p;
+    if (atr === 0) return 0;
+    var pDI = ((plusDM.slice(-p).reduce((a,b)=>a+b,0) / p) / atr) * 100;
+    var mDI = ((minusDM.slice(-p).reduce((a,b)=>a+b,0) / p) / atr) * 100;
+    return (pDI + mDI === 0) ? 0 : (Math.abs(pDI - mDI) / (pDI + mDI)) * 100;
+}
+function analyzePro(c) {
+    var cl = c.map(x => x.close), last = c[c.length - 1];
+    var ema20Arr = calcEMAArray(cl, 20), ema50Arr = calcEMAArray(cl, 50);
+    var ema20 = ema20Arr[ema20Arr.length - 1], ema50 = ema50Arr[ema50Arr.length - 1];
+    var ema12 = calcEMAArray(cl, 12), ema26 = calcEMAArray(cl, 26);
+    var macdLine = ema12.map((v, i) => v - ema26[i]), sigLine = calcEMAArray(macdLine, 9);
+    var macdCurr = macdLine[macdLine.length - 1], sigCurr = sigLine[sigLine.length - 1], macdPrev = macdLine[macdLine.length - 2];
+    var rsi = calcRSI(cl, 14), adx = calcADX(c, 14);
+    var slice20 = cl.slice(-20), sma20 = slice20.reduce((a,b)=>a+b,0) / 20;
+    var stdDev = Math.sqrt(slice20.reduce((a,b)=>a+Math.pow(b - sma20, 2), 0) / 20);
+    var upperBB = sma20 + (2 * stdDev), lowerBB = sma20 - (2 * stdDev);
+
+    if (adx < 18) return { dir: 'WAIT', info: 'ADX: ' + adx.toFixed(1) + ' (Нарық тыныш / Флэт — кіруге болмайды)' };
+
+    var upScore = 0, downScore = 0;
+    if (last.close > ema50 && ema20 > ema50) upScore += 3;
+    else if (last.close < ema50 && ema20 < ema50) downScore += 3;
+
+    if (macdCurr > sigCurr && macdCurr > macdPrev) upScore += 2;
+    else if (macdCurr < sigCurr && macdCurr < macdPrev) downScore += 2;
+
+    if (rsi > 52 && rsi < 70) upScore += 2;
+    else if (rsi < 48 && rsi > 30) downScore += 2;
+
+    if (last.close >= upperBB || rsi >= 72) { upScore = 0; downScore += 3; }
+    else if (last.close <= lowerBB || rsi <= 28) { downScore = 0; upScore += 3; }
+
+    if (last.close > last.open) upScore += 1;
+    else if (last.close < last.open) downScore += 1;
+
+    var details = 'EMA50: ' + (last.close > ema50 ? 'Жоғары' : 'Төмен') + ' | RSI: ' + rsi.toFixed(0) + ' | ADX: ' + adx.toFixed(0);
+    if (upScore >= 6 && upScore > downScore + 2) return { dir: 'UP', score: Math.min(10, upScore + 2), info: details };
+    else if (downScore >= 6 && downScore > upScore + 2) return { dir: 'DOWN', score: Math.min(10, downScore + 2), info: details };
+    else return { dir: 'WAIT', info: 'Күш тең (Күмәнді аймақ) • ' + details };
 }
 async function runBot() {
     var btn = document.getElementById('generateBtn');
-    beep(440, 0.05);
-    btn.innerText = 'ТАЛДАУ ЖҮРІП ЖАТЫР...';
-    var pair = document.getElementById('pairSelect').value;
-    var tf = document.getElementById('tfSelect').value;
-    var exp = document.getElementById('timeSelect').value;
-    var upVotes = 5, src = 'DEMO';
+    beep(440, 0.05); btn.innerText = 'ТАЛДАУ ЖҮРІП ЖАТЫР...';
+    var pair = document.getElementById('pairSelect').value, tf = document.getElementById('tfSelect').value, exp = document.getElementById('timeSelect').value;
+    var result = { dir: 'WAIT', info: 'Деректер жүктелмеді' }, src = 'ERROR';
     var cmap = {'BTC/USD':'BTCUSDT','ETH/USD':'ETHUSDT','SOL/USD':'SOLUSDT','XRP/USD':'XRPUSDT','LTC/USD':'LTCUSDT','DOGE/USD':'DOGEUSDT'};
     try {
         if (cmap[pair]) {
-            var bHost = 'api.binance' + '.com';
-            var bPath = '/api/v3/klines?symbol=';
-            var r = await fetch('https://' + bHost + bPath + cmap[pair] + '&interval=' + tf + '&limit=60');
+            var r = await fetch('https://binance.com' + cmap[pair] + '&interval=' + tf + '&limit=150');
             var d = await r.json();
-            if (Array.isArray(d) && d.length > 30) {
-                upVotes = check10(d.map(x => ({open:+x[1], high:+x[2], low:+x[3], close:+x[4]})));
-                src = 'LIVE';
-            }
+            if (Array.isArray(d) && d.length > 60) { result = analyzePro(d.map(x => ({open:+x[1], high:+x[2], low:+x[3], close:+x[4]}))); src = 'LIVE'; }
         } else if (localStorage.getItem('td_api_key')) {
             var tmap = {'1m':'1min','5m':'5min','15m':'15min','30m':'30min','1h':'1h'};
-            var tHost = 'api.twelvedata' + '.com';
-            var tPath = '/time_series?symbol=';
-            var r2 = await fetch('https://' + tHost + tPath + pair + '&interval=' + tmap[tf] + '&outputsize=60&apikey=' + localStorage.getItem('td_api_key'));
+            var r2 = await fetch('https://twelvedata.com' + pair + '&interval=' + tmap[tf] + '&outputsize=150&apikey=' + localStorage.getItem('td_api_key'));
             var d2 = await r2.json();
-            if (d2.values && d2.values.length > 30) {
-                upVotes = check10(d2.values.reverse().map(x => ({open:+x.open, high:+x.high, low:+x.low, close:+x.close})));
-                src = 'LIVE';
-            }
-        } else {
-            upVotes = Math.random() >= 0.5 ? 8 : 2;
-        }
-    } catch(e) { upVotes = Math.random() >= 0.5 ? 8 : 2; }
+            if (d2.values && d2.values.length > 60) { result = analyzePro(d2.values.reverse().map(x => ({open:+x.open, high:+x.high, low:+x.low, close:+x.close}))); src = 'LIVE'; }
+            else if (d2.message) { result = { dir: 'WAIT', info: 'API қатесі: ' + d2.message }; }
+        } else { result = { dir: 'WAIT', info: 'Алдымен жоғарыдан Twelve Data API кілтін сақтаңыз!' }; }
+    } catch(e) { result = { dir: 'WAIT', info: 'Интернет немесе API байланыс қатесі' }; }
     btn.innerText = 'ПОЛУЧИТЬ СИГНАЛ';
-    var isUp = upVotes >= 5;
-    var win = isUp ? upVotes : (10 - upVotes);
-    var nextC = getNextCandle(tf);
-    var hh = String(nextC.getHours()).padStart(2,'0'), mm = String(nextC.getMinutes()).padStart(2,'0');
+
+    var nextC = getNextCandle(tf), hh = String(nextC.getHours()).padStart(2,'0'), mm = String(nextC.getMinutes()).padStart(2,'0');
     document.getElementById('modalPair').innerText = pair + ' • ' + src;
     document.getElementById('modalExp').innerText = exp;
+    var modal = document.getElementById('signalModal'), dir = document.getElementById('modalDirection'), tmr = document.getElementById('modalTimer'), fill = document.getElementById('progressFill');
+
+    if (result.dir === 'WAIT') {
+        modal.className = 'signal-modal wait-theme'; dir.innerText = '⏸ СИГНАЛ ЖОҚ';
+        dir.className = 'signal-direction wait-color'; tmr.className = 'timer-value wait-color'; fill.className = 'progress-fill fill-wait';
+        document.getElementById('modalConsensus').innerText = result.info;
+    } else {
+        var isUp = result.dir === 'UP';
+        modal.className = 'signal-modal ' + (isUp ? 'up-theme' : 'down-theme'); dir.innerText = isUp ? '↑ ВВЕРХ' : '↓ ВНИЗ';
+        dir.className = 'signal-direction ' + (isUp ? 'up-color' : 'down-color'); tmr.className = 'timer-value ' + (isUp ? 'up-color' : 'down-color'); fill.className = 'progress-fill ' + (isUp ? 'fill-up' : 'fill-down');
+        document.getElementById('modalConsensus').innerText = 'Күші: ' + result.score + '/10 • ' + result.info;
+    }
+
     document.getElementById('candleHint').innerText = 'Жаңа шам (' + hh + ':' + mm + ':00) ашылуына дейін:';
-    document.getElementById('modalConsensus').innerText = '10 индикатор талдауы: ' + win + '/10 ' + (isUp ? 'ВВЕРХ' : 'ВНИЗ');
-    var modal = document.getElementById('signalModal'), dir = document.getElementById('modalDirection');
-    var tmr = document.getElementById('modalTimer'), fill = document.getElementById('progressFill');
-    modal.className = 'signal-modal ' + (isUp ? 'up-theme' : 'down-theme');
-    dir.innerText = isUp ? '↑ ВВЕРХ' : '↓ ВНИЗ';
-    dir.className = 'signal-direction ' + (isUp ? 'up-color' : 'down-color');
-    tmr.className = 'timer-value ' + (isUp ? 'up-color' : 'down-color');
-    fill.className = 'progress-fill ' + (isUp ? 'fill-up' : 'fill-down');
     var total = Math.max(1, Math.ceil((nextC.getTime() - Date.now()) / 1000));
-    tmr.innerText = total;
-    fill.style.transition = 'none'; fill.style.width = '100%';
+    tmr.innerText = total; fill.style.transition = 'none'; fill.style.width = '100%';
     document.getElementById('modalOverlay').style.display = 'flex';
     setTimeout(function() { fill.style.transition = 'width ' + total + 's linear'; fill.style.width = '0%'; }, 50);
     clearInterval(timerInt);
     timerInt = setInterval(function() {
         var rem = Math.ceil((nextC.getTime() - Date.now()) / 1000);
-        if (rem > 0) { tmr.innerText = rem; if (rem <= 10) beep(650, 0.07); }
+        if (rem > 0) { tmr.innerText = rem; if (rem <= 10 && result.dir !== 'WAIT') beep(650, 0.07); }
         else {
             clearInterval(timerInt);
             document.getElementById('candleHint').innerText = 'ЖАҢА ШАМ АШЫЛДЫ (' + hh + ':' + mm + ':00)!';
-            tmr.innerText = '0 — ВХОД!';
-            beep(950, 0.25); setTimeout(function() { beep(1250, 0.4); }, 180);
+            tmr.innerText = result.dir === 'WAIT' ? 'КҮТІҢІЗ' : '0 — ВХОД!';
+            if (result.dir !== 'WAIT') { beep(950, 0.25); setTimeout(function() { beep(1250, 0.4); }, 180); }
         }
     }, 250);
 }
 </script>
 </body>
 </html>
-
